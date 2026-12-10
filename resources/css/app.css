@@ -1,0 +1,9 @@
+@import 'bootstrap/dist/css/bootstrap.css';
+
+.js-drag-handle {
+    cursor: grab;
+}
+
+.sortable-ghost {
+    opacity: .4;
+}
