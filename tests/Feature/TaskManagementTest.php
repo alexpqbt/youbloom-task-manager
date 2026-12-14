@@ -270,3 +270,38 @@ test('list item has an edit link', function () {
     $this->get(route('tasks.index'))
         ->assertSee('href="'.route('tasks.edit', $task).'"', false);
 });
+
+test('list item has a delete button wired to the shared modal', function () {
+    $task = Task::factory()->create(['title' => 'Remove me']);
+
+    $this->get(route('tasks.index'))
+        ->assertSee('data-toggle="modal"', false)
+        ->assertSee('data-target="#deleteTaskModal"', false)
+        ->assertSee('data-action="'.route('tasks.destroy', $task).'"', false)
+        ->assertSee('data-title="Remove me"', false);
+});
+
+test('index renders the delete modal with a spoofed delete form', function () {
+    Task::factory()->create();
+
+    $this->get(route('tasks.index'))
+        ->assertSee('id="deleteTaskModal"', false)
+        ->assertSee('<input type="hidden" name="_method" value="DELETE">', false)
+        ->assertSee('name="_token"', false);
+});
+
+test('deleting a task removes it and redirects back with a flash message', function () {
+    $task = Task::factory()->create();
+    $listUrl = route('tasks.index', ['page' => 2]);
+
+    $this->from($listUrl)
+        ->delete(route('tasks.destroy', $task))
+        ->assertRedirect($listUrl)
+        ->assertSessionHas('success', 'Task deleted.');
+
+    $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+});
+
+test('deleting a missing task returns 404', function () {
+    $this->delete(route('tasks.destroy', 999))->assertNotFound();
+});
