@@ -5,4 +5,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/tasks');
 
-Route::resource('tasks', TaskController::class)->only('index');
+Route::resource('tasks', TaskController::class)->only(['index', 'store']);
