@@ -97,6 +97,67 @@ test('html in a title is escaped', function () {
         ->assertSee('&lt;script&gt;', false);
 });
 
+test('search filters tasks by title case-insensitively', function () {
+    Task::factory()->create(['title' => 'Buy Milk']);
+    Task::factory()->create(['title' => 'Walk the dog']);
+
+    $this->get(route('tasks.index', ['search' => 'milk']))
+        ->assertSee('Buy Milk')
+        ->assertDontSee('Walk the dog');
+});
+
+test('status filter shows only tasks with that status', function (string $status, string $shown, string $hidden) {
+    Task::factory()->pending()->create(['title' => 'Pending one']);
+    Task::factory()->completed()->create(['title' => 'Completed one']);
+
+    $this->get(route('tasks.index', ['status' => $status]))
+        ->assertSee($shown)
+        ->assertDontSee($hidden);
+})->with([
+    'pending' => ['pending', 'Pending one', 'Completed one'],
+    'completed' => ['completed', 'Completed one', 'Pending one'],
+]);
+
+test('invalid status filter is ignored', function () {
+    Task::factory()->pending()->create(['title' => 'Pending one']);
+    Task::factory()->completed()->create(['title' => 'Completed one']);
+
+    $this->get(route('tasks.index', ['status' => 'archived']))
+        ->assertSee('Pending one')
+        ->assertSee('Completed one');
+});
+
+test('empty search is ignored', function () {
+    Task::factory()->create(['title' => 'First task']);
+    Task::factory()->create(['title' => 'Second task']);
+
+    $this->get(route('tasks.index', ['search' => '']))
+        ->assertSee('First task')
+        ->assertSee('Second task');
+});
+
+test('active filters without matches show the filtered empty state', function () {
+    Task::factory()->create(['title' => 'Something']);
+
+    $this->get(route('tasks.index', ['search' => 'nothing-like-this']))
+        ->assertSee('No tasks match your filters')
+        ->assertSee('<a href="'.route('tasks.index').'" class="alert-link">Clear filters</a>', false)
+        ->assertDontSee('No tasks yet');
+});
+
+test('filter form renders the current values and a clear link', function () {
+    $this->get(route('tasks.index', ['search' => 'milk', 'status' => 'completed']))
+        ->assertSee('method="GET"', false)
+        ->assertSee('action="'.route('tasks.index').'"', false)
+        ->assertSee('name="search"', false)
+        ->assertSee('value="milk"', false)
+        ->assertSee('name="status"', false)
+        ->assertSee('<option value="">All</option>', false)
+        ->assertSee('<option value="pending">Pending</option>', false)
+        ->assertSee('<option value="completed" selected>Completed</option>', false)
+        ->assertSee('<a href="'.route('tasks.index').'" class="btn btn-link">Clear</a>', false);
+});
+
 test('storing a task creates it and redirects with a flash message', function () {
     $this->post(route('tasks.store'), [
         'title' => 'Buy milk',
