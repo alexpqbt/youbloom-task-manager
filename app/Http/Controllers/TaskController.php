@@ -27,6 +27,7 @@ class TaskController extends Controller
             'search' => $search,
             'status' => $status,
             'statuses' => TaskStatus::cases(),
+            'isReorderable' => $search === '' && $status === null,
         ]);
     }
 

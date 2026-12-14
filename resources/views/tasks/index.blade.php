@@ -26,12 +26,19 @@
             <div class="alert alert-info">No tasks yet. <a href="{{ route('tasks.create') }}" class="alert-link">Create one</a>.</div>
         @endif
     @else
-        <ul class="list-group" id="task-list">
+        @unless ($isReorderable)
+            <p class="small text-muted">Clear filters to reorder</p>
+        @endunless
+
+        <ul class="list-group" id="task-list" @if ($isReorderable) data-reorder-url="{{ route('tasks.reorder') }}" @endif>
             @foreach ($tasks as $task)
                 @php($completed = $task->status === \App\Enums\TaskStatus::Completed)
                 <li class="list-group-item {{ $completed ? 'list-group-item-success' : '' }}" data-id="{{ $task->id }}">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
+                            @if ($isReorderable)
+                                <span class="js-drag-handle text-muted mr-2" aria-hidden="true">&#9776;</span>
+                            @endif
                             @if ($completed)
                                 <span class="text-muted"><del>{{ $task->title }}</del></span>
                             @else
