@@ -96,3 +96,56 @@ test('html in a title is escaped', function () {
         ->assertDontSee('<script>alert(1)</script>', false)
         ->assertSee('&lt;script&gt;', false);
 });
+
+test('storing a task creates it and redirects with a flash message', function () {
+    $this->post(route('tasks.store'), [
+        'title' => 'Buy milk',
+        'description' => 'Two litres',
+        'status' => 'completed',
+    ])
+        ->assertRedirect(route('tasks.index'))
+        ->assertSessionHas('success', 'Task created.');
+
+    $this->assertDatabaseHas('tasks', [
+        'title' => 'Buy milk',
+        'description' => 'Two litres',
+        'status' => 'completed',
+    ]);
+});
+
+test('storing a task with invalid input fails on the matching field', function (array $input, string $field) {
+    $this->post(route('tasks.store'), $input)->assertSessionHasErrors($field);
+
+    $this->assertDatabaseCount('tasks', 0);
+})->with([
+    'missing title' => [['status' => 'pending'], 'title'],
+    'title too long' => [['title' => str_repeat('a', 256), 'status' => 'pending'], 'title'],
+    'description too long' => [['title' => 'Ok', 'description' => str_repeat('a', 5001), 'status' => 'pending'], 'description'],
+    'missing status' => [['title' => 'Ok'], 'status'],
+    'invalid status' => [['title' => 'Ok', 'status' => 'archived'], 'status'],
+]);
+
+test('validation errors use the custom messages', function () {
+    $this->post(route('tasks.store'), ['title' => '', 'status' => ''])
+        ->assertSessionHasErrors([
+            'title' => 'Please give the task a title.',
+            'status' => 'Please choose a status.',
+        ]);
+
+    $this->post(route('tasks.store'), ['title' => 'Ok', 'status' => 'archived'])
+        ->assertSessionHasErrors(['status' => 'Status must be Pending or Completed.']);
+});
+
+test('description is stored as null when omitted', function () {
+    $this->post(route('tasks.store'), ['title' => 'No details', 'status' => 'pending']);
+
+    expect(Task::firstWhere('title', 'No details')->description)->toBeNull();
+});
+
+test('a new task gets position max plus one', function () {
+    Task::factory()->create(['position' => 7]);
+
+    $this->post(route('tasks.store'), ['title' => 'Last', 'status' => 'pending']);
+
+    expect(Task::firstWhere('title', 'Last')->position)->toBe(8);
+});
