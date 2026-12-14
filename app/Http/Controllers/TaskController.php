@@ -6,14 +6,21 @@ use App\Enums\TaskStatus;
 use App\Http\Requests\TaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->string('search')->toString();
+        $status = TaskStatus::tryFrom($request->string('status')->toString());
+
         return view('tasks.index', [
-            'tasks' => Task::query()->ordered()->get(),
+            'tasks' => Task::query()->search($search)->withStatus($status)->ordered()->get(),
+            'search' => $search,
+            'status' => $status,
+            'statuses' => TaskStatus::cases(),
         ]);
     }
 

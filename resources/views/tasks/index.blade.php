@@ -5,8 +5,26 @@
 @section('content')
     <h1 class="h3 mb-3">Tasks</h1>
 
+    @php($isFiltering = $search !== '' || $status !== null)
+
+    <form method="GET" action="{{ route('tasks.index') }}" class="form-inline mb-3">
+        <input type="text" name="search" value="{{ $search }}" class="form-control mr-2" placeholder="Search title" aria-label="Search title">
+        <select name="status" class="form-control mr-2" aria-label="Status">
+            <option value="">All</option>
+            @foreach ($statuses as $option)
+                <option value="{{ $option->value }}" @selected($status === $option)>{{ $option->label() }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{{ route('tasks.index') }}" class="btn btn-link">Clear</a>
+    </form>
+
     @if ($tasks->isEmpty())
-        <div class="alert alert-info">No tasks yet. <a href="{{ route('tasks.create') }}" class="alert-link">Create one</a>.</div>
+        @if ($isFiltering)
+            <div class="alert alert-info">No tasks match your filters. <a href="{{ route('tasks.index') }}" class="alert-link">Clear filters</a></div>
+        @else
+            <div class="alert alert-info">No tasks yet. <a href="{{ route('tasks.create') }}" class="alert-link">Create one</a>.</div>
+        @endif
     @else
         <ul class="list-group" id="task-list">
             @foreach ($tasks as $task)

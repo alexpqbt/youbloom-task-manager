@@ -153,7 +153,8 @@ test('filter form renders the current values and a clear link', function () {
         ->assertSee('value="milk"', false)
         ->assertSee('name="status"', false)
         ->assertSee('<option value="">All</option>', false)
-        ->assertSee('<option value="pending">Pending</option>', false)
+        ->assertSeeInOrder(['<option value="pending"', '>Pending</option>'], false)
+        ->assertDontSee('<option value="pending" selected', false)
         ->assertSee('<option value="completed" selected>Completed</option>', false)
         ->assertSee('<a href="'.route('tasks.index').'" class="btn btn-link">Clear</a>', false);
 });
