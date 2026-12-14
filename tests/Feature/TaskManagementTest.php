@@ -149,3 +149,54 @@ test('a new task gets position max plus one', function () {
 
     expect(Task::firstWhere('title', 'Last')->position)->toBe(8);
 });
+
+test('create page shows the form with pending preselected', function () {
+    $this->get(route('tasks.create'))
+        ->assertOk()
+        ->assertSee('name="title"', false)
+        ->assertSee('<textarea', false)
+        ->assertSee('name="description"', false)
+        ->assertSee('value="pending" checked', false)
+        ->assertSee('value="completed"', false)
+        ->assertDontSee('value="completed" checked', false)
+        ->assertSee('Pending')
+        ->assertSee('Completed');
+});
+
+test('create form posts to store and cancel links to the list', function () {
+    $this->get(route('tasks.create'))
+        ->assertSee('action="'.route('tasks.store').'"', false)
+        ->assertSee('method="POST"', false)
+        ->assertSee('<a href="'.route('tasks.index').'" class="btn btn-link">Cancel</a>', false);
+});
+
+test('invalid submission shows errors and keeps the entered values', function () {
+    $this->from(route('tasks.create'))
+        ->followingRedirects()
+        ->post(route('tasks.store'), ['title' => '', 'description' => 'Keep me', 'status' => 'completed'])
+        ->assertSee('alert alert-danger', false)
+        ->assertSee('Please fix the errors below.')
+        ->assertSee('is-invalid')
+        ->assertSee('<div class="invalid-feedback">Please give the task a title.</div>', false)
+        ->assertSee('Keep me')
+        ->assertSee('value="completed" checked', false);
+});
+
+test('status error is rendered with invalid-feedback d-block', function () {
+    $this->from(route('tasks.create'))
+        ->followingRedirects()
+        ->post(route('tasks.store'), ['title' => 'Ok', 'status' => 'archived'])
+        ->assertSee('<div class="invalid-feedback d-block">Status must be Pending or Completed.</div>', false);
+});
+
+test('navbar has a New Task link to the create page', function () {
+    $this->get(route('tasks.index'))
+        ->assertSee('href="'.route('tasks.create').'"', false)
+        ->assertSee('New Task');
+});
+
+test('empty state links to the create page', function () {
+    $this->get(route('tasks.index'))
+        ->assertSee('No tasks yet')
+        ->assertSee('<a href="'.route('tasks.create').'" class="alert-link">Create one</a>', false);
+});
