@@ -26,6 +26,7 @@
                         <div class="text-right">
                             <span class="badge {{ $task->status->badgeClass() }}">{{ $task->status->label() }}</span>
                             <div class="small text-muted" title="{{ $task->created_at->format('Y-m-d H:i') }}">{{ $task->created_at->format('M j, Y') }}</div>
+                            <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-outline-primary mt-1">Edit</a>
                         </div>
                     </div>
                 </li>

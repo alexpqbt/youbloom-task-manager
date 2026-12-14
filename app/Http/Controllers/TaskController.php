@@ -30,4 +30,16 @@ class TaskController extends Controller
 
         return redirect()->route('tasks.index')->with('success', 'Task created.');
     }
+
+    public function edit(Task $task): View
+    {
+        return view('tasks.edit', ['task' => $task]);
+    }
+
+    public function update(TaskRequest $request, Task $task): RedirectResponse
+    {
+        $task->update($request->validated());
+
+        return redirect()->route('tasks.index')->with('success', 'Task updated.');
+    }
 }
