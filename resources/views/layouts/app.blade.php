@@ -12,7 +12,7 @@
 <body class="bg-light">
     <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
         <div class="container">
-            <span class="navbar-brand">{{ config('app.name') }}</span>
+            <a class="navbar-brand" href="{{ route('tasks.index') }}">{{ config('app.name') }}</a>
         </div>
     </nav>
 
