@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskStatus;
 use App\Http\Requests\TaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,13 @@ class TaskController extends Controller
     {
         return view('tasks.index', [
             'tasks' => Task::query()->ordered()->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('tasks.create', [
+            'task' => new Task(['status' => TaskStatus::Pending]),
         ]);
     }
 

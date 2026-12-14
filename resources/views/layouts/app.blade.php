@@ -13,6 +13,7 @@
     <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
         <div class="container">
             <a class="navbar-brand" href="{{ route('tasks.index') }}">{{ config('app.name') }}</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ route('tasks.create') }}">New Task</a>
         </div>
     </nav>
 

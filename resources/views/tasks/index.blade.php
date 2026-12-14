@@ -6,7 +6,7 @@
     <h1 class="h3 mb-3">Tasks</h1>
 
     @if ($tasks->isEmpty())
-        <div class="alert alert-info">No tasks yet.</div>
+        <div class="alert alert-info">No tasks yet. <a href="{{ route('tasks.create') }}" class="alert-link">Create one</a>.</div>
     @else
         <ul class="list-group" id="task-list">
             @foreach ($tasks as $task)
