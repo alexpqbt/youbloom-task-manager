@@ -3,6 +3,10 @@ import 'bootstrap/js/dist/util';
 import 'bootstrap/js/dist/alert';
 import 'bootstrap/js/dist/modal';
 
+if (document.querySelector('#task-list[data-reorder-url]')) {
+    import('./tasks-reorder.js');
+}
+
 $('#deleteTaskModal').on('show.bs.modal', (event) => {
     const button = $(event.relatedTarget);
 
