@@ -42,4 +42,11 @@ class TaskController extends Controller
 
         return redirect()->route('tasks.index')->with('success', 'Task updated.');
     }
+
+    public function destroy(Task $task): RedirectResponse
+    {
+        $task->delete();
+
+        return back()->with('success', 'Task deleted.');
+    }
 }

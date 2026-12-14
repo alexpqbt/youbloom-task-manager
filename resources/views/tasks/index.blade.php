@@ -27,10 +27,31 @@
                             <span class="badge {{ $task->status->badgeClass() }}">{{ $task->status->label() }}</span>
                             <div class="small text-muted" title="{{ $task->created_at->format('Y-m-d H:i') }}">{{ $task->created_at->format('M j, Y') }}</div>
                             <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-outline-primary mt-1">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-1" data-toggle="modal" data-target="#deleteTaskModal" data-action="{{ route('tasks.destroy', $task) }}" data-title="{{ $task->title }}">Delete</button>
                         </div>
                     </div>
                 </li>
             @endforeach
         </ul>
+
+        <div class="modal fade" id="deleteTaskModal" tabindex="-1" role="dialog" aria-labelledby="deleteTaskModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <form method="POST" action="" class="modal-content">
+                    @method('DELETE')
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteTaskModalLabel">Delete task</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        Delete "<strong id="deleteTaskTitle"></strong>"? This cannot be undone.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     @endif
 @endsection
