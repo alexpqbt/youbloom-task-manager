@@ -26,6 +26,15 @@
                         <div class="text-right">
                             <span class="badge {{ $task->status->badgeClass() }}">{{ $task->status->label() }}</span>
                             <div class="small text-muted" title="{{ $task->created_at->format('Y-m-d H:i') }}">{{ $task->created_at->format('M j, Y') }}</div>
+                            <form method="POST" action="{{ route('tasks.status.toggle', $task) }}" class="d-inline">
+                                @method('PATCH')
+                                @csrf
+                                @if ($completed)
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary mt-1">Mark pending</button>
+                                @else
+                                    <button type="submit" class="btn btn-sm btn-outline-success mt-1">Mark completed</button>
+                                @endif
+                            </form>
                             <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-outline-primary mt-1">Edit</a>
                             <button type="button" class="btn btn-sm btn-outline-danger mt-1" data-toggle="modal" data-target="#deleteTaskModal" data-action="{{ route('tasks.destroy', $task) }}" data-title="{{ $task->title }}">Delete</button>
                         </div>
