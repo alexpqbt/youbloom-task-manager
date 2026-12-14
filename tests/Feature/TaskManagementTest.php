@@ -191,6 +191,28 @@ test('filter form renders the current values and a clear link', function () {
         ->assertSee('<a href="'.route('tasks.index').'" class="btn btn-link">Clear</a>', false);
 });
 
+test('unfiltered list is reorderable with drag handles', function () {
+    Task::factory()->create();
+
+    $this->get(route('tasks.index'))
+        ->assertSee('data-reorder-url="'.route('tasks.reorder').'"', false)
+        ->assertSee('js-drag-handle', false)
+        ->assertDontSee('Clear filters to reorder');
+});
+
+test('active filters disable reordering', function (array $query) {
+    Task::factory()->pending()->create(['title' => 'Match me']);
+
+    $this->get(route('tasks.index', $query))
+        ->assertSee('Match me')
+        ->assertDontSee('data-reorder-url', false)
+        ->assertDontSee('js-drag-handle', false)
+        ->assertSee('Clear filters to reorder');
+})->with([
+    'search' => [['search' => 'match']],
+    'status' => [['status' => 'pending']],
+]);
+
 test('storing a task creates it and redirects with a flash message', function () {
     $this->post(route('tasks.store'), [
         'title' => 'Buy milk',
