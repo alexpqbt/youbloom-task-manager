@@ -145,6 +145,38 @@ test('active filters without matches show the filtered empty state', function ()
         ->assertDontSee('No tasks yet');
 });
 
+test('task list shows 10 tasks per page', function () {
+    foreach (range(1, 11) as $number) {
+        Task::factory()->create(['title' => sprintf('Task %02d', $number)]);
+    }
+
+    $this->get(route('tasks.index'))
+        ->assertSee('Task 10')
+        ->assertDontSee('Task 11');
+
+    $this->get(route('tasks.index', ['page' => 2]))
+        ->assertSee('Task 11')
+        ->assertDontSee('Task 10');
+});
+
+test('out-of-range page redirects to the last page', function () {
+    Task::factory()->count(11)->create();
+
+    $this->get(route('tasks.index', ['page' => 5]))
+        ->assertRedirect(route('tasks.index', ['page' => 2]));
+});
+
+test('pagination links use bootstrap markup and keep the active filters', function () {
+    Task::factory()->pending()->count(11)->create(['title' => 'Pending task']);
+
+    $this->get(route('tasks.index', ['search' => 'pending', 'status' => 'pending']))
+        ->assertSee('class="pagination"', false)
+        ->assertSee('page-item', false)
+        ->assertSee('search=pending', false)
+        ->assertSee('status=pending', false)
+        ->assertSee('page=2', false);
+});
+
 test('filter form renders the current values and a clear link', function () {
     $this->get(route('tasks.index', ['search' => 'milk', 'status' => 'completed']))
         ->assertSee('method="GET"', false)
