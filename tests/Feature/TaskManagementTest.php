@@ -200,3 +200,73 @@ test('empty state links to the create page', function () {
         ->assertSee('No tasks yet')
         ->assertSee('<a href="'.route('tasks.create').'" class="alert-link">Create one</a>', false);
 });
+
+test('edit page shows the current values with the status checked', function () {
+    $task = Task::factory()->completed()->create(['title' => 'Old title', 'description' => 'Old details']);
+
+    $this->get(route('tasks.edit', $task))
+        ->assertOk()
+        ->assertSee('value="Old title"', false)
+        ->assertSee('Old details')
+        ->assertSee('value="completed" checked', false)
+        ->assertDontSee('value="pending" checked', false);
+});
+
+test('edit form puts to update and cancel links to the list', function () {
+    $task = Task::factory()->create();
+
+    $this->get(route('tasks.edit', $task))
+        ->assertSee('action="'.route('tasks.update', $task).'"', false)
+        ->assertSee('<input type="hidden" name="_method" value="PUT">', false)
+        ->assertSee('<a href="'.route('tasks.index').'" class="btn btn-link">Cancel</a>', false);
+});
+
+test('updating a task persists changes and redirects with a flash message', function () {
+    $task = Task::factory()->pending()->create();
+
+    $this->put(route('tasks.update', $task), [
+        'title' => 'New title',
+        'description' => 'New details',
+        'status' => 'completed',
+    ])
+        ->assertRedirect(route('tasks.index'))
+        ->assertSessionHas('success', 'Task updated.');
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'title' => 'New title',
+        'description' => 'New details',
+        'status' => 'completed',
+    ]);
+});
+
+test('updating a task with invalid input fails and leaves it unchanged', function (array $input, string $field) {
+    $task = Task::factory()->pending()->create(['title' => 'Original', 'description' => 'Original details']);
+
+    $this->put(route('tasks.update', $task), $input)->assertSessionHasErrors($field);
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $task->id,
+        'title' => 'Original',
+        'description' => 'Original details',
+        'status' => 'pending',
+    ]);
+})->with([
+    'missing title' => [['status' => 'completed'], 'title'],
+    'title too long' => [['title' => str_repeat('a', 256), 'status' => 'completed'], 'title'],
+    'description too long' => [['title' => 'Ok', 'description' => str_repeat('a', 5001), 'status' => 'completed'], 'description'],
+    'missing status' => [['title' => 'Ok'], 'status'],
+    'invalid status' => [['title' => 'Ok', 'status' => 'archived'], 'status'],
+]);
+
+test('editing or updating a missing task returns 404', function () {
+    $this->get(route('tasks.edit', 999))->assertNotFound();
+    $this->put(route('tasks.update', 999), ['title' => 'Ok', 'status' => 'pending'])->assertNotFound();
+});
+
+test('list item has an edit link', function () {
+    $task = Task::factory()->create();
+
+    $this->get(route('tasks.index'))
+        ->assertSee('href="'.route('tasks.edit', $task).'"', false);
+});
