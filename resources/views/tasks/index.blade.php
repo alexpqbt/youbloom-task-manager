@@ -61,6 +61,8 @@
             @endforeach
         </ul>
 
+        <div class="mt-3">{{ $tasks->links() }}</div>
+
         <div class="modal fade" id="deleteTaskModal" tabindex="-1" role="dialog" aria-labelledby="deleteTaskModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
                 <form method="POST" action="" class="modal-content">

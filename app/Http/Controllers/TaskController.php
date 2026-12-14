@@ -11,13 +11,19 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $search = $request->string('search')->toString();
         $status = TaskStatus::tryFrom($request->string('status')->toString());
 
+        $tasks = Task::query()->search($search)->withStatus($status)->ordered()->paginate(10)->withQueryString();
+
+        if ($tasks->isEmpty() && $tasks->currentPage() > 1) {
+            return redirect($tasks->url($tasks->lastPage()));
+        }
+
         return view('tasks.index', [
-            'tasks' => Task::query()->search($search)->withStatus($status)->ordered()->get(),
+            'tasks' => $tasks,
             'search' => $search,
             'status' => $status,
             'statuses' => TaskStatus::cases(),
