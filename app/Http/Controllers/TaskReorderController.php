@@ -15,7 +15,7 @@ class TaskReorderController extends Controller
         $ids = $request->validated('ids');
 
         DB::transaction(function () use ($ids): void {
-            $positions = Task::whereKey($ids)->lockForUpdate()->pluck('position')->sort()->values();
+            $positions = Task::whereKey($ids)->lockForUpdate()->pluck('position')->sortDesc()->values();
 
             foreach ($ids as $index => $id) {
                 Task::whereKey($id)->update(['position' => $positions[$index]]);

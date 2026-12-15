@@ -38,12 +38,14 @@ class Task extends Model
     }
 
     /**
+     * Highest position first, so newly created tasks appear at the top.
+     *
      * @param  Builder<Task>  $query
      */
     #[Scope]
     protected function ordered(Builder $query): void
     {
-        $query->orderBy('position')->orderBy('id');
+        $query->orderByDesc('position')->orderByDesc('id');
     }
 
     /**

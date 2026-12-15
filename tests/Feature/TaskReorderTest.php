@@ -10,9 +10,21 @@ test('reorder assigns the original positions in the submitted order', function (
     $this->patchJson(route('tasks.reorder'), ['ids' => [$third->id, $first->id, $second->id]])
         ->assertNoContent();
 
-    expect($third->fresh()->position)->toBe(3)
+    expect($third->fresh()->position)->toBe(9)
         ->and($first->fresh()->position)->toBe(5)
-        ->and($second->fresh()->position)->toBe(9);
+        ->and($second->fresh()->position)->toBe(3);
+});
+
+test('reordered tasks render in the submitted order', function () {
+    $first = Task::factory()->create(['title' => 'Alpha task']);
+    $second = Task::factory()->create(['title' => 'Bravo task']);
+    $third = Task::factory()->create(['title' => 'Charlie task']);
+
+    $this->patchJson(route('tasks.reorder'), ['ids' => [$first->id, $third->id, $second->id]])
+        ->assertNoContent();
+
+    $this->get(route('tasks.index'))
+        ->assertSeeInOrder(['Alpha task', 'Charlie task', 'Bravo task']);
 });
 
 test('reorder keeps positions of tasks that were not submitted', function () {

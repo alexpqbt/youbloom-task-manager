@@ -20,13 +20,22 @@ test('task list renders the full timestamp in a title attribute', function () {
         ->assertSee('title="'.$task->created_at->format('Y-m-d H:i').'"', false);
 });
 
-test('task list is ordered by position', function () {
+test('task list is ordered by position descending', function () {
     Task::factory()->create(['title' => 'Third task', 'position' => 3]);
     Task::factory()->create(['title' => 'First task', 'position' => 1]);
     Task::factory()->create(['title' => 'Second task', 'position' => 2]);
 
     $this->get(route('tasks.index'))
-        ->assertSeeInOrder(['First task', 'Second task', 'Third task']);
+        ->assertSeeInOrder(['Third task', 'Second task', 'First task']);
+});
+
+test('a newly created task appears first on the list', function () {
+    Task::factory()->create(['title' => 'Older task']);
+
+    $this->post(route('tasks.store'), ['title' => 'Brand new task', 'status' => 'pending']);
+
+    $this->get(route('tasks.index'))
+        ->assertSeeInOrder(['Brand new task', 'Older task']);
 });
 
 test('task items carry data-id inside the task list', function () {
@@ -161,12 +170,13 @@ test('task list shows 10 tasks per page', function () {
     }
 
     $this->get(route('tasks.index'))
-        ->assertSee('Task 10')
-        ->assertDontSee('Task 11');
+        ->assertSee('Task 11')
+        ->assertSee('Task 02')
+        ->assertDontSee('Task 01');
 
     $this->get(route('tasks.index', ['page' => 2]))
-        ->assertSee('Task 11')
-        ->assertDontSee('Task 10');
+        ->assertSee('Task 01')
+        ->assertDontSee('Task 02');
 });
 
 test('out-of-range page redirects to the last page', function () {
