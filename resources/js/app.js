@@ -5,6 +5,10 @@ import 'bootstrap/js/dist/toast';
 
 $('.toast').toast('show');
 
+if (document.querySelector('#task-list')) {
+    import('./task-status.js');
+}
+
 if (document.querySelector('#task-list[data-reorder-url]')) {
     import('./tasks-reorder.js');
 }
