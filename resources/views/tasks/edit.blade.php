@@ -10,6 +10,7 @@
             <form method="POST" action="{{ route('tasks.update', $task) }}" novalidate>
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="return_url" value="{{ old('return_url', $returnUrl) }}">
                 @include('tasks._form')
             </form>
         </div>

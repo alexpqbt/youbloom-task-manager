@@ -49,14 +49,22 @@ class TaskController extends Controller
 
     public function edit(Task $task): View
     {
-        return view('tasks.edit', ['task' => $task]);
+        $previousUrl = url()->previous();
+
+        return view('tasks.edit', [
+            'task' => $task,
+            'returnUrl' => $this->isTaskListUrl($previousUrl) ? $previousUrl : route('tasks.index'),
+        ]);
     }
 
     public function update(TaskRequest $request, Task $task): RedirectResponse
     {
         $task->update($request->validated());
 
-        return redirect()->route('tasks.index')->with('toast', 'Task updated.');
+        $returnUrl = $request->input('return_url');
+        $returnUrl = is_string($returnUrl) && $this->isTaskListUrl($returnUrl) ? $returnUrl : route('tasks.index');
+
+        return redirect($returnUrl)->with('toast', 'Task updated.');
     }
 
     public function destroy(Task $task): RedirectResponse
@@ -64,5 +72,12 @@ class TaskController extends Controller
         $task->delete();
 
         return back()->with('toast', 'Task deleted.');
+    }
+
+    private function isTaskListUrl(string $url): bool
+    {
+        $indexUrl = route('tasks.index');
+
+        return $url === $indexUrl || str_starts_with($url, $indexUrl.'?');
     }
 }
