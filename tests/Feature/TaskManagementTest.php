@@ -376,6 +376,60 @@ test('updating a task persists changes and redirects with a flash message', func
     ]);
 });
 
+test('edit page carries the originating list url into the form and cancel link', function () {
+    $task = Task::factory()->create();
+    $listUrl = route('tasks.index', ['page' => 2, 'status' => 'pending']);
+
+    $this->from($listUrl)->get(route('tasks.edit', $task))
+        ->assertSee('name="return_url" value="'.e($listUrl).'"', false)
+        ->assertSee('href="'.e($listUrl).'" class="btn btn-link">Cancel', false);
+});
+
+test('edit page ignores a referer that is not the task list', function () {
+    $task = Task::factory()->create();
+
+    $this->from('https://evil.example/tasks?page=2')->get(route('tasks.edit', $task))
+        ->assertSee('name="return_url" value="'.e(route('tasks.index')).'"', false);
+});
+
+test('updating a task redirects to the originating list url', function () {
+    $task = Task::factory()->pending()->create();
+    $listUrl = route('tasks.index', ['page' => 2, 'status' => 'pending']);
+
+    $this->put(route('tasks.update', $task), [
+        'title' => 'New title',
+        'status' => 'completed',
+        'return_url' => $listUrl,
+    ])
+        ->assertRedirect($listUrl)
+        ->assertSessionHas('toast', 'Task updated.');
+});
+
+test('updating a task falls back to the list for a foreign return url', function (string $returnUrl) {
+    $task = Task::factory()->pending()->create();
+
+    $this->put(route('tasks.update', $task), [
+        'title' => 'New title',
+        'status' => 'completed',
+        'return_url' => $returnUrl,
+    ])->assertRedirect(route('tasks.index'));
+})->with([
+    'external host' => 'https://evil.example/tasks?page=2',
+    'protocol relative' => '//evil.example',
+    'javascript scheme' => 'javascript:alert(1)',
+    'lookalike path' => 'http://localhost/tasks-evil',
+]);
+
+test('a failed update keeps the return url for the next attempt', function () {
+    $task = Task::factory()->pending()->create();
+    $listUrl = route('tasks.index', ['page' => 3]);
+
+    $this->from(route('tasks.edit', $task))
+        ->put(route('tasks.update', $task), ['title' => '', 'status' => 'pending', 'return_url' => $listUrl])
+        ->assertSessionHasErrors('title')
+        ->assertSessionHasInput('return_url', $listUrl);
+});
+
 test('updating a task with invalid input fails and leaves it unchanged', function (array $input, string $field) {
     $task = Task::factory()->pending()->create(['title' => 'Original', 'description' => 'Original details']);
 
