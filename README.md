@@ -1,58 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Task Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A small task manager built with Laravel, SQLite and Bootstrap 4. Tasks can be created, listed, edited, deleted and switched between Pending and Completed. Search, status filter, pagination and drag-and-drop reordering are included as bonus features. Pages are server-rendered with Blade; there is no SPA and no API.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Create a task: title (required), description (optional), status (`pending` or `completed`).
+- List tasks with title, creation date and status badge. Completed tasks are visually distinct (green row, struck-through title).
+- Edit a task with the same validation as creation.
+- Delete a task after confirmation in a Bootstrap modal.
+- Toggle a task between Pending and Completed directly from the list.
+- Validation errors shown inline next to the fields; flash messages after create, update, delete and toggle.
+- Friendly 404, 419 (expired session) and 500 error pages.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Bonus features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- B1. Search by title (substring) and filter by status.
+- B2. Pagination, 10 tasks per page; search and status filters are preserved across pages. A page number past the last page redirects to the last page.
+- B3. Drag-and-drop reordering with SortableJS. Order is stored in a `position` column and saved with one request after each drop; on failure the previous order is restored and an error is shown. Reordering is disabled while a search or status filter is active, and applies to the current page only: the dragged tasks reuse that page's existing position slots, so tasks on other pages are unaffected.
 
-## Learning Laravel
+## Approach
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- `TaskController` is a resource controller (all routes except `show`). Status toggle (`TaskStatusController`) and reorder (`TaskReorderController`) are invokable controllers.
+- `TaskRequest` is a single Form Request used for both store and update. `ReorderTasksRequest` validates the reorder payload.
+- `TaskStatus` is a string-backed enum (`pending`, `completed`) providing the label and badge class.
+- `Task` model query scopes: `ordered`, `search`, `withStatus`. A `creating` hook assigns the next `position`.
+- Blade views with a shared layout, form partial and flash partial. Bootstrap 4 precompiled CSS; no Sass.
+- JavaScript (bundled with Vite) is limited to the Bootstrap alert and modal plugins (which need jQuery), wiring of the delete modal to the selected task, and the reorder script, which is loaded only when the list is reorderable.
+- Tests use Pest with `RefreshDatabase`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Assumptions
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- No authentication; all tasks are global.
+- Creation date is displayed as `M j, Y` (for example `Dec 12, 2026`); the full `Y-m-d H:i` timestamp is in the element's `title` attribute. Times use the application timezone (`config('app.timezone')`, default UTC).
+- The create form pre-selects `pending`; status is still required and validated.
+- Title is limited to 255 characters, description to 5000. Leading/trailing whitespace is trimmed and empty strings become `null` by Laravel's default middleware.
+- Search is a SQLite `LIKE` on the title: case-insensitive for ASCII, and `%` and `_` in the search term act as wildcards.
 
-## Agentic Development
+## Requirements
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.3+ with `pdo_sqlite`
+- Composer 2
+- Node 20.19+ or 22.12+
 
-```bash
-composer require laravel/boost --dev
+## Setup
 
-php artisan boost:install
+```
+git clone <repo>
+cd youbloom-task-manager
+composer install
+php -r "file_exists('.env') || copy('.env.example', '.env');"
+php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate --seed
+npm install
+npm run build        # or, for development with hot reload: composer run dev
+php artisan serve    # http://127.0.0.1:8000
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The `php -r` commands are used so the same steps work in bash, cmd and PowerShell. `.env.example` ships with `DB_CONNECTION=sqlite`. The seeder creates 25 sample tasks.
 
-## Contributing
+## Testing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+php artisan test
+```
 
-## Code of Conduct
+Pest feature and unit tests cover task create/list/edit/delete with validation, status toggle, search and status filtering, pagination, reorder endpoint, flash messages, error pages and the `TaskStatus` enum. Test files are in `tests/Feature` and `tests/Unit`. Drag-and-drop in the browser is not covered by automated tests; only the markup and the reorder endpoint are.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Known limitations
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Reordering requires a pointer; there is no keyboard or no-JavaScript alternative.
+- Reordering is disabled while a search or status filter is active, and only reorders tasks within the current page.
+- `%` and `_` in the search term act as `LIKE` wildcards.
+- No authentication or per-user tasks.
