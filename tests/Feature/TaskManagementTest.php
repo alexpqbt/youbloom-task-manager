@@ -127,6 +127,16 @@ test('invalid status filter is ignored', function () {
         ->assertSee('Completed one');
 });
 
+test('array search and status filters are ignored', function (string $param) {
+    Task::factory()->pending()->create(['title' => 'Pending one']);
+    Task::factory()->completed()->create(['title' => 'Completed one']);
+
+    $this->get(route('tasks.index', [$param => ['x']]))
+        ->assertOk()
+        ->assertSee('Pending one')
+        ->assertSee('Completed one');
+})->with(['search', 'status']);
+
 test('empty search is ignored', function () {
     Task::factory()->create(['title' => 'First task']);
     Task::factory()->create(['title' => 'Second task']);

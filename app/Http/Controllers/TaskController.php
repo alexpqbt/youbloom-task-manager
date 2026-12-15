@@ -13,8 +13,10 @@ class TaskController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
-        $search = $request->string('search')->toString();
-        $status = TaskStatus::tryFrom($request->string('status')->toString());
+        $search = $request->query('search');
+        $search = is_string($search) ? $search : '';
+        $status = $request->query('status');
+        $status = is_string($status) ? TaskStatus::tryFrom($status) : null;
 
         $tasks = Task::query()->search($search)->withStatus($status)->ordered()->paginate(10)->withQueryString();
 

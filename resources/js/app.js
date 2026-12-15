@@ -10,6 +10,6 @@ if (document.querySelector('#task-list[data-reorder-url]')) {
 $('#deleteTaskModal').on('show.bs.modal', (event) => {
     const button = $(event.relatedTarget);
 
-    $(event.currentTarget).find('form').attr('action', button.data('action'));
-    $('#deleteTaskTitle').text(button.data('title'));
+    $(event.currentTarget).find('form').attr('action', button.attr('data-action'));
+    $('#deleteTaskTitle').text(button.attr('data-title'));
 });

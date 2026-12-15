@@ -38,6 +38,8 @@ test('reorder rejects invalid ids', function (array $payload, string $errorKey) 
     'non-integer id' => [['ids' => ['abc']], 'ids.0'],
     'non-existent id' => [['ids' => [9999]], 'ids.0'],
     'duplicate ids' => [['ids' => [1, 1]], 'ids.0'],
+    'associative ids' => [['ids' => ['a' => 1]], 'ids'],
+    'numeric string duplicate' => [['ids' => [1, '1']], 'ids.0'],
 ]);
 
 test('reorder rejects more than 100 ids', function () {

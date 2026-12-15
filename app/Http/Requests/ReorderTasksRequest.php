@@ -23,7 +23,7 @@ class ReorderTasksRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids' => ['required', 'array', 'list', 'min:1', 'max:100'],
             'ids.*' => ['required', 'integer', 'distinct', 'exists:tasks,id'],
         ];
     }
