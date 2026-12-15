@@ -49,11 +49,11 @@ class TaskController extends Controller
 
     public function edit(Task $task): View
     {
-        $previousUrl = url()->previous();
+        $returnUrl = old('return_url', url()->previous());
 
         return view('tasks.edit', [
             'task' => $task,
-            'returnUrl' => $this->isTaskListUrl($previousUrl) ? $previousUrl : route('tasks.index'),
+            'returnUrl' => is_string($returnUrl) && $this->isTaskListUrl($returnUrl) ? $returnUrl : route('tasks.index'),
         ]);
     }
 

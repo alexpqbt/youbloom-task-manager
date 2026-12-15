@@ -430,6 +430,18 @@ test('a failed update keeps the return url for the next attempt', function () {
         ->assertSessionHasInput('return_url', $listUrl);
 });
 
+test('edit page after a failed update keeps a valid return url and rejects a foreign one', function () {
+    $task = Task::factory()->create();
+    $listUrl = route('tasks.index', ['page' => 3]);
+
+    $this->withSession(['_old_input' => ['return_url' => $listUrl]])->get(route('tasks.edit', $task))
+        ->assertSee('name="return_url" value="'.e($listUrl).'"', false);
+
+    $this->withSession(['_old_input' => ['return_url' => 'javascript:alert(1)']])->get(route('tasks.edit', $task))
+        ->assertDontSee('javascript:alert', false)
+        ->assertSee('href="'.e(route('tasks.index')).'" class="btn btn-link">Cancel', false);
+});
+
 test('updating a task with invalid input fails and leaves it unchanged', function (array $input, string $field) {
     $task = Task::factory()->pending()->create(['title' => 'Original', 'description' => 'Original details']);
 

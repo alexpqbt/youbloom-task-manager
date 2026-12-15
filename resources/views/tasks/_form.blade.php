@@ -32,4 +32,4 @@
 </div>
 
 <button type="submit" class="btn btn-primary">Save</button>
-<a href="{{ old('return_url', $returnUrl ?? route('tasks.index')) }}" class="btn btn-link">Cancel</a>
+<a href="{{ $returnUrl ?? route('tasks.index') }}" class="btn btn-link">Cancel</a>
