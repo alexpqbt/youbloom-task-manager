@@ -46,7 +46,7 @@ A small task manager built with Laravel, SQLite and Bootstrap 4. Tasks can be cr
 ## Setup
 
 ```
-git clone <repo>
+git clone https://github.com/alexpqbt/youbloom-test.git
 cd youbloom-task-manager
 composer install
 php -r "file_exists('.env') || copy('.env.example', '.env');"
