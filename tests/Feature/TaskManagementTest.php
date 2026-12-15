@@ -84,9 +84,9 @@ test('empty list shows the empty state', function () {
         ->assertSee('No tasks yet');
 });
 
-test('navbar brand links to the task list', function () {
+test('layout has no navbar', function () {
     $this->get(route('tasks.index'))
-        ->assertSee('<a class="navbar-brand" href="'.route('tasks.index').'">', false);
+        ->assertDontSee('navbar-brand', false);
 });
 
 test('html in a title is escaped', function () {
@@ -315,7 +315,7 @@ test('status error is rendered with invalid-feedback d-block', function () {
         ->assertSee('<div class="invalid-feedback d-block">Status must be Pending or Completed.</div>', false);
 });
 
-test('navbar has a New Task link to the create page', function () {
+test('index has a New Task link to the create page', function () {
     $this->get(route('tasks.index'))
         ->assertSee('href="'.route('tasks.create').'"', false)
         ->assertSee('New Task');

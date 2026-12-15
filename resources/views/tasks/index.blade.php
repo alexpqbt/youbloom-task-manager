@@ -7,17 +7,20 @@
 
     @php($isFiltering = $search !== '' || $status !== null)
 
-    <form method="GET" action="{{ route('tasks.index') }}" class="form-inline mb-3">
-        <input type="text" name="search" value="{{ $search }}" class="form-control mr-2" placeholder="Search title" aria-label="Search title">
-        <select name="status" class="form-control mr-2" aria-label="Status">
-            <option value="">All</option>
-            @foreach ($statuses as $option)
-                <option value="{{ $option->value }}" @selected($status === $option)>{{ $option->label() }}</option>
-            @endforeach
-        </select>
-        <button type="submit" class="btn btn-primary">Search</button>
-        <a href="{{ route('tasks.index') }}" class="btn btn-link">Clear</a>
-    </form>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <form method="GET" action="{{ route('tasks.index') }}" class="form-inline">
+            <input type="text" name="search" value="{{ $search }}" class="form-control mr-2" placeholder="Search title" aria-label="Search title">
+            <select name="status" class="form-control mr-2" aria-label="Status">
+                <option value="">All</option>
+                @foreach ($statuses as $option)
+                    <option value="{{ $option->value }}" @selected($status === $option)>{{ $option->label() }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{{ route('tasks.index') }}" class="btn btn-link">Clear</a>
+        </form>
+        <a class="btn btn-success" href="{{ route('tasks.create') }}">New Task</a>
+    </div>
 
     @if ($tasks->isEmpty())
         @if ($isFiltering)

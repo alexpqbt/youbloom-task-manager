@@ -10,14 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-light">
-    <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('tasks.index') }}">{{ config('app.name') }}</a>
-            <a class="btn btn-outline-light btn-sm" href="{{ route('tasks.create') }}">New Task</a>
-        </div>
-    </nav>
-
-    <main class="container">
+    <main class="container mt-4">
         @include('partials.flash')
         @yield('content')
     </main>
