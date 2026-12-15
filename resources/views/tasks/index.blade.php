@@ -1,10 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Tasks')
+@section('title', 'Youbloom Task Manager')
 
 @section('content')
-    <h1 class="h3 mb-3">Tasks</h1>
-
     @php($isFiltering = $search !== '' || $status !== null)
 
     <div class="d-flex justify-content-between align-items-center mb-3">
