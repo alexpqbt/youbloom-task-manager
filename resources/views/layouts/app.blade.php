@@ -11,8 +11,9 @@
 </head>
 <body class="bg-light">
     <main class="container mt-4">
-        @include('partials.flash')
         @yield('content')
     </main>
+
+    @include('partials.toast')
 </body>
 </html>

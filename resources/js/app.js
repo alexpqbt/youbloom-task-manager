@@ -1,7 +1,9 @@
 import $ from 'jquery';
 import 'bootstrap/js/dist/util';
-import 'bootstrap/js/dist/alert';
 import 'bootstrap/js/dist/modal';
+import 'bootstrap/js/dist/toast';
+
+$('.toast').toast('show');
 
 if (document.querySelector('#task-list[data-reorder-url]')) {
     import('./tasks-reorder.js');

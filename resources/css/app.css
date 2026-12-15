@@ -4,6 +4,14 @@
     cursor: grab;
 }
 
+/* Toast position: change top/right (or use bottom/left) to move it. */
+.toast-container {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 1060;
+}
+
 .sortable-ghost {
     opacity: .4;
 }

@@ -44,7 +44,7 @@ class TaskController extends Controller
     {
         Task::create($request->validated());
 
-        return redirect()->route('tasks.index')->with('success', 'Task created.');
+        return redirect()->route('tasks.index')->with('toast', 'Task created.');
     }
 
     public function edit(Task $task): View
@@ -56,13 +56,13 @@ class TaskController extends Controller
     {
         $task->update($request->validated());
 
-        return redirect()->route('tasks.index')->with('success', 'Task updated.');
+        return redirect()->route('tasks.index')->with('toast', 'Task updated.');
     }
 
     public function destroy(Task $task): RedirectResponse
     {
         $task->delete();
 
-        return back()->with('success', 'Task deleted.');
+        return back()->with('toast', 'Task deleted.');
     }
 }

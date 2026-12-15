@@ -11,6 +11,6 @@ class TaskStatusController extends Controller
     {
         $task->update(['status' => $task->status->toggled()]);
 
-        return back()->with('success', 'Task marked as '.$task->status->label().'.');
+        return back()->with('toast', 'Task marked as '.$task->status->label().'.');
     }
 }

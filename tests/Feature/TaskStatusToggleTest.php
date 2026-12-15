@@ -28,17 +28,29 @@ test('toggle redirects back preserving the query string', function () {
         ->assertRedirect($from);
 });
 
-test('toggle flashes a success message with the new status', function () {
+test('toggle flashes a toast message with the new status', function () {
     $pending = Task::factory()->pending()->create();
     $completed = Task::factory()->completed()->create();
 
     $this->from(route('tasks.index'))
         ->patch(route('tasks.status.toggle', $pending))
-        ->assertSessionHas('success', 'Task marked as Completed.');
+        ->assertSessionHas('toast', 'Task marked as Completed.')
+        ->assertSessionMissing('success');
 
     $this->from(route('tasks.index'))
         ->patch(route('tasks.status.toggle', $completed))
-        ->assertSessionHas('success', 'Task marked as Pending.');
+        ->assertSessionHas('toast', 'Task marked as Pending.');
+});
+
+test('toast message renders as a toast, not an alert', function () {
+    $task = Task::factory()->pending()->create();
+
+    $this->from(route('tasks.index'))
+        ->followingRedirects()
+        ->patch(route('tasks.status.toggle', $task))
+        ->assertSee('toast-body', false)
+        ->assertSee('Task marked as Completed.')
+        ->assertDontSee('alert-success', false);
 });
 
 test('toggling a missing task returns 404', function () {

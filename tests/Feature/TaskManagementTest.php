@@ -240,7 +240,7 @@ test('storing a task creates it and redirects with a flash message', function ()
         'status' => 'completed',
     ])
         ->assertRedirect(route('tasks.index'))
-        ->assertSessionHas('success', 'Task created.');
+        ->assertSessionHas('toast', 'Task created.');
 
     $this->assertDatabaseHas('tasks', [
         'title' => 'Buy milk',
@@ -366,7 +366,7 @@ test('updating a task persists changes and redirects with a flash message', func
         'status' => 'completed',
     ])
         ->assertRedirect(route('tasks.index'))
-        ->assertSessionHas('success', 'Task updated.');
+        ->assertSessionHas('toast', 'Task updated.');
 
     $this->assertDatabaseHas('tasks', [
         'id' => $task->id,
@@ -433,7 +433,7 @@ test('deleting a task removes it and redirects back with a flash message', funct
     $this->from($listUrl)
         ->delete(route('tasks.destroy', $task))
         ->assertRedirect($listUrl)
-        ->assertSessionHas('success', 'Task deleted.');
+        ->assertSessionHas('toast', 'Task deleted.');
 
     $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
 });
